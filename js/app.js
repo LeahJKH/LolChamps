@@ -1,14 +1,17 @@
 const container = document.querySelector("#champ-cont")
 
-const url = "https://ddragon.leagueoflegends.com/cdn/14.3.1/data/en_US/champion.json"
+const url = "https://ddragon.leagueoflegends.com/cdn/15.23.1/data/en_US/champion.json"
 let selectedChamp = ""
+
+const cardBG = document.querySelector("#overhead-tranp")
+const cardFull = document.querySelector("#card")
+
 async function getData() {
     let res = await fetch(url)
     if (res.ok == false) {
         console.error(`The api is down. status code: ${res.status}`)
     }
     let data = await res.json()
-    console.log(res)
 
     return data.data
 }
@@ -42,6 +45,7 @@ async function builder() {
         card.addEventListener("click", () => {
             document.body.style.overflow = "hidden"
             selectedChamp = card.querySelector("h3").innerText
+            cardBG.style.display = "flex"
             champShowcase(selectedChamp)
         })
     })
@@ -49,16 +53,50 @@ async function builder() {
 
 builder()
 
-const cardBG = document.querySelector("#overhead-tranp")
-const cardFull = document.querySelector("#card")
 
 async function champShowcase(champ) {
+    cardFull.innerHTML = "";
     let apicall = await getData()
     let rightchamp = apicall[champ]
     console.log(rightchamp)
     const img = document.createElement("img")
     img.src = `/img/champion/${rightchamp.image.full}`
 
-    cardFull.appendChild(img)
+    const h2 = document.createElement("h2")
+    const champHeading = document.createTextNode(`${champ}`)
 
+    const p = document.createElement("p")
+    const blurb = document.createTextNode(rightchamp.blurb)
+
+    const table = document.createElement("table")
+    const rowOne = document.createElement("tr")
+    const rowTwo = document.createElement("tr")
+    for (stat in rightchamp.info) {
+        const listed = document.createElement("td")
+        let text = document.createTextNode(stat)
+
+        const statlist = document.createElement("td")
+        let value = rightchamp.info[stat];
+        let textstat = document.createTextNode(value)
+        console.log(value)
+        listed.append(text)
+        rowOne.appendChild(listed)
+        statlist.append(textstat)
+        rowTwo.appendChild(statlist)
+    }
+
+    p.append(blurb)
+    h2.append(champHeading)
+    cardFull.appendChild(h2)
+    cardFull.appendChild(img)
+    cardFull.appendChild(p)
+    table.appendChild(rowOne)
+    table.appendChild(rowTwo)
+    cardFull.appendChild(table)
+
+    cardBG.addEventListener("click", (e) => {
+        document.body.style.overflow = "auto"
+        cardBG.style.display = "none"
+
+    })
 }
